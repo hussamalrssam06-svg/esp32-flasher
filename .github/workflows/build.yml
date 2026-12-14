@@ -1,0 +1,22 @@
+name: Build ESP32 Firmware
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Install Arduino CLI
+        uses: arduino/setup-arduino-cli@v1
+      - name: Install ESP32 Core & Libraries
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32
+          arduino-cli lib install "TFT_eSPI"
+      - name: Compile Sketch
+        run: |
+          arduino-cli compile --fqbn esp32:esp32:esp32 main.ino --output-dir build
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: esp32-firmware
+          path: build/main.ino.bin
